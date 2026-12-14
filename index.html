@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Şarj Yatırımı KDS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working decision tool, clear and confident, newspaper-graphics precision
+   IDEA: a charging-station control panel cut into boxes like a medicine package label
+   PICTURE: the live TOPSIS ranking as large bars that re-sort when α moves
+   COLOUR and TYPE: white, emerald #00a86b block, pale pink #ffd6e0 block, black; Schibsted Grotesk
+   LAYOUT: result box + control box on top, tabbed method boxes below; stacks under 760px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0c0c0c,#eef6f1);--soft:light-dark(#4f5552,#a9bcb2);
+--em:light-dark(#00a86b,#19c584);--emd:light-dark(#007a4e,#7fe3b9);--pink:light-dark(#ffd6e0,#3a1f27);--line:light-dark(#d9dedb,#1d3a2d);
+--tint:light-dark(#eaf7f1,#0b2a1d);--bad:light-dark(#c2185b,#ff8fb3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:auto}
+header.band{background:var(--em);color:#fff;padding-bottom:24px}
+:root[data-theme=dark] header.band{color:#04140d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) header.band{color:#04140d}}
+.kicker{font-size:14px;font-weight:500;margin:0 0 6px;opacity:.9}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+.lead{margin:10px 0 0;font-size:17px;max-width:70ch}
+.team{list-style:none;margin:20px 0 0;padding:16px 0 0;border-top:1px solid rgba(255,255,255,.45);display:flex;flex-wrap:wrap;gap:8px 32px;font-size:15px}
+:root[data-theme=dark] .team{border-color:rgba(4,20,13,.4)}
+.team li{display:flex;gap:8px;align-items:baseline}.team span{opacity:.85;font-variant-numeric:tabular-nums}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px;font-weight:800}
+h3{font-size:17px;margin:20px 0 8px;font-weight:700}
+p.note{color:var(--soft);font-size:14px;margin:6px 0 0}
+.top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;border:2px solid var(--ink);margin-top:-1px}
+.box{padding:22px;border-right:2px solid var(--ink)}.box:last-child{border-right:0}
+.pinkbox{background:var(--pink)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px)}
+nav a{flex:none;padding:14px 14px;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;border-bottom:4px solid transparent;min-height:44px}
+nav a[aria-current=page]{border-color:var(--em);color:var(--emd)}
+nav a:focus-visible{outline:3px solid var(--em);outline-offset:-3px}
+.view{display:none}.view.on{display:block}
+.rank{display:grid;gap:6px;margin-top:14px}
+.rrow{display:grid;grid-template-columns:28px 92px minmax(0,1fr) 58px;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+.rrow .n{font-weight:800;color:var(--soft);text-align:right}.rrow .il{font-weight:700}
+.bar{height:24px;background:var(--tint);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--em);transition:width .45s ease}
+.rrow.first .bar i{background:var(--ink)}
+.rrow .v{text-align:right;font-weight:700;white-space:nowrap}
+label.ctl{display:block;font-weight:700;margin-bottom:6px}
+input[type=range]{width:100%;height:44px;accent-color:var(--em)}
+.big{font-size:clamp(34px,5vw,52px);font-weight:800;line-height:1}
+.kv{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:8px 0;font-size:15px}
+.kv b{font-variant-numeric:tabular-nums}
+.wbar{display:grid;grid-template-columns:minmax(0,1fr) 120px 52px;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.wbar .bar{height:14px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+th{font-weight:700;background:var(--tint);position:sticky;top:0}
+td:first-child,th:first-child{text-align:left}
+.scroll{overflow-x:auto;border:2px solid var(--ink);max-width:100%}
+input.num,select{font:inherit;font-size:16px;width:100%;min-width:90px;padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);text-align:right}
+select{text-align:left;min-width:100px}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--em);outline-offset:1px}
+button{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+button.p{background:var(--ink);color:var(--bg)}
+button.sm{min-height:36px;min-width:36px;padding:0 8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+textarea{width:100%;min-height:150px;font:14px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.fig{position:relative;min-height:380px;border:2px solid var(--ink);margin-top:12px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px}
+.legend button{min-height:32px;padding:0 10px;border-width:1px;font-weight:500}
+.legend button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.arch{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;border:2px solid var(--ink)}
+.arch div{padding:18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.arch b{display:block;font-size:17px;margin-bottom:4px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:3px;background:var(--tint);color:var(--emd)}
+.tag.m{background:var(--pink);color:var(--bad)}
+.heat td{color:var(--ink)}
+.swl{display:grid;gap:6px;max-width:640px}
+.swi{display:grid;grid-template-columns:30px minmax(0,1fr) 110px 76px;gap:8px;align-items:center;border:1px solid var(--line);padding:6px 8px;border-radius:4px}
+.swi .ctl2{display:flex;gap:4px}
+footer{font-size:13px;color:var(--soft)}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.box{border-right:0;border-bottom:2px solid var(--ink)}.box:last-child{border-bottom:0}.grid2{grid-template-columns:minmax(0,1fr)}.rrow{grid-template-columns:22px 78px minmax(0,1fr) 50px;gap:6px}.swi{grid-template-columns:24px minmax(0,1fr) 90px}.swi .ctl2{grid-column:2/4}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <p class="kicker">Karar Destek Sistemi · Elektrikli araç hızlı şarj yatırımı için il seçimi</p>
+  <h1 id="h1">Şarj yatırımında öncelik sıralaması</h1>
+  <p class="lead">SWARA ile uzman görüşü, Entropi ve CRITIC ile veri kendi ağırlığını belirler; TOPSIS 12 ili ideal yatırım yerine yakınlığına göre sıralar.</p>
+  <ul class="team" aria-label="Proje ekibi"><li><b>Janset Güler</b><span>435876</span></li><li><b>Betül İncel</b><span>435829</span></li><li><b>Hümeyra Bulun</b><span>433757</span></li><li><b>Serra Akyıldız</b><span>435856</span></li><li><b>Erdem Büyükçınar</b><span>435884</span></li></ul>
+</div></header>
+
+<nav aria-label="Bölümler"><div class="wrap" id="nav">
+  <a href="#sonuc">Sonuç</a><a href="#veri">Veri</a><a href="#swara">SWARA</a><a href="#agirlik">Entropi ve CRITIC</a><a href="#topsis">TOPSIS adımları</a><a href="#duyarlilik">Duyarlılık</a><a href="#karsilastirma">Karşılaştırma</a><a href="#mimari">KDS mimarisi</a>
+</div></nav>
+
+<main class="band"><div class="wrap">
+
+<section class="view" id="v-sonuc">
+  <div class="top">
+    <div class="box">
+      <h2>TOPSIS sıralaması</h2>
+      <p class="note">Çubuk uzunluğu = ideal çözüme göreli yakınlık C* (0–1). Kaydırıcıyı oynattığında sıralama yeniden hesaplanır.</p>
+      <div class="rank" id="rank"></div>
+    </div>
+    <div class="box pinkbox">
+      <label class="ctl" for="alpha">Sübjektif ağırlığın payı α = <span id="aval">0,50</span></label>
+      <input type="range" id="alpha" min="0" max="1" step="0.05" value="0.5">
+      <p class="note" style="margin-top:0">0 = yalnızca veri (Entropi + CRITIC) · 1 = yalnızca uzman (SWARA)</p>
+      <div style="margin:18px 0 6px"><span class="note" style="margin:0">Önerilen il</span><div class="big" id="best">–</div></div>
+      <div class="kv"><span>C* değeri</span><b id="bestc">–</b></div>
+      <div class="kv"><span>2. sıradaki il</span><b id="second">–</b></div>
+      <div class="kv"><span>α = 0…1 aralığında 1. sıra değişiyor mu?</span><b id="stable">–</b></div>
+      <h3>Birleşik kriter ağırlıkları</h3>
+      <div id="wbars"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-veri">
+  <h2>Veri yönetimi: karar matrisi</h2>
+  <p class="note">Ham değerleri ve kriter yönlerini değiştirebilirsin; tüm sayfalar anında güncellenir. Kaynaklar: EPDK ve TÜİK MEDAS (Kasım 2026), TÜİK ADNKS 2025, TÜİK il bazında GSYH 2024, Emlakjet (Ekim 2026).</p>
+  <h3>Kriterler</h3>
+  <div class="scroll"><table id="crit"></table></div>
+  <h3>Ham veri (düzenlenebilir)</h3>
+  <div class="scroll"><table id="raw"></table></div>
+  <h3>Türetilmiş karar matrisi</h3>
+  <div class="scroll"><table id="dm"></table></div>
+  <div class="btns"><button type="button" id="reset">Kaynak veriye dön</button><button type="button" id="copycsv">CSV olarak kopyala</button></div>
+  <details><summary style="cursor:pointer;font-weight:700;min-height:44px">Kendi verini yapıştır (CSV)</summary>
+    <p class="note">Başlık satırıyla: İl;İstasyon;Otomobil;EV;Nüfus;GSYH;M2 (ayraç ; veya ,). Alternatif sayısı değişebilir.</p>
+    <textarea id="csv"></textarea><div class="btns"><button class="p" type="button" id="applycsv">Veriyi uygula</button><span id="csvmsg" class="note"></span></div>
+  </details>
+</section>
+
+<section class="view" id="v-swara">
+  <h2>Model yönetimi: SWARA (sübjektif ağırlık)</h2>
+  <p class="note">1) Kriterleri önemden önemsize sırala (oklar). 2) Her kriter için bir öncekine göre karşılaştırmalı önemi s_j gir. Başlangıç değerleri proje ekibinin uzman değerlendirmesidir. Adım 3–5 standart SWARA formülleridir: k_j = s_j + 1, q_j = q_(j−1) / k_j, w_j = q_j / Σq.</p>
+  <div class="swl" id="swl" style="margin-top:14px"></div>
+  <h3>Hesap tablosu</h3>
+  <div class="scroll" style="max-width:640px"><table id="swt"></table></div>
+  <h3>Proje ekibinin gerekçeleri</h3>
+  <div class="scroll" style="max-width:900px"><table id="ger"></table></div>
+</section>
+
+<section class="view" id="v-agirlik">
+  <h2>Model yönetimi: objektif ağırlıklar</h2>
+  <div class="grid2">
+    <div><h3>Entropi</h3><p class="note">r_ij = x_ij / Σx_ij · e_j = −k Σ r_ij ln r_ij, k = 1/ln(m) · d_j = 1 − e_j · w_j = d_j / Σd_j</p><div class="scroll"><table id="ent"></table></div></div>
+    <div><h3>CRITIC</h3><p class="note">Min-max normalizasyon · σ_j (örneklem) · C_j = σ_j × Σ(1 − ρ_jk) · w_j = C_j / ΣC_j</p><div class="scroll"><table id="cri"></table></div></div>
+  </div>
+  <h3>CRITIC korelasyon matrisi (ρ_jk)</h3>
+  <p class="note">Koyu yeşil = güçlü pozitif ilişki. Birbirini tekrar eden kriterler (EV, otomobil, nüfus) CRITIC'te daha düşük ağırlık alır.</p>
+  <div class="scroll"><table id="cor" class="heat"></table></div>
+  <h3>Ağırlıkların karşılaştırması</h3>
+  <div class="scroll"><table id="wcmp"></table></div>
+</section>
+
+<section class="view" id="v-topsis">
+  <h2>TOPSIS adım adım</h2>
+  <p class="note">Adım 2: r_ij = x_ij / √Σx² · Adım 3: v_ij = w_j·r_ij · Adım 4: PİÇ / NİÇ (fayda: max / min, maliyet: min / max) · Adım 5: S*, S⁻ · Adım 6: C* = S⁻ / (S* + S⁻)</p>
+  <h3>Ağırlıklı normalize matris V, PİÇ ve NİÇ</h3>
+  <div class="scroll"><table id="vt"></table></div>
+  <h3>Ayırma ölçüleri ve yakınlık katsayısı</h3>
+  <div class="scroll" style="max-width:720px"><table id="st"></table></div>
+</section>
+
+<section class="view" id="v-duyarlilik">
+  <h2>Duyarlılık analizi</h2>
+  <p class="note">α 0'dan 1'e değişirken her ilin C* değeri. Bir ile tıklayarak vurgula.</p>
+  <div class="fig" id="fig"><svg id="svg" role="img" aria-label="α'ya göre C* değerleri"></svg></div>
+  <div class="legend" id="leg"></div>
+  <h3>α'ya göre sıralama</h3>
+  <div class="scroll"><table id="sens"></table></div>
+</section>
+
+<section class="view" id="v-karsilastirma">
+  <h2>Yöntem karşılaştırması</h2>
+  <p class="note">Aynı TOPSIS, dört farklı ağırlık setiyle. Spearman ρ, birleşik modelin sıralamasıyla benzerliği gösterir (1 = aynı sıralama).</p>
+  <div class="scroll"><table id="cmp"></table></div>
+</section>
+
+<section class="view" id="v-mimari">
+  <h2>KDS mimarisi</h2>
+  <p class="note">Uygulamanın her parçası derste işlenen beş KDS bileşenine karşılık gelir.</p>
+  <div class="arch" style="margin-top:14px">
+    <div><b>Karar verici</b>Şarj ağı işletmecisinin yatırım yöneticisi. Problemin sahibi; α ve SWARA değerleriyle modele kendi yargısını katar.</div>
+    <div><b>Veri yönetimi modülü</b>Karar matrisi: 12 il × 7 kriter. Düzenleme, CSV içe/dışa aktarma ve kaynak veriye dönüş (Veri sekmesi).</div>
+    <div><b>Model yönetimi modülü</b>SWARA, Entropi, CRITIC ve TOPSIS hesap motoru; ara matrislerin tamamı görünür.</div>
+    <div><b>Yöntem bilgisi yönetimi modülü</b>Sübjektif ve objektif ağırlıkların α ile birleştirilmesi, duyarlılık senaryoları ve yöntem karşılaştırması.</div>
+    <div><b>Diyalog yönetimi modülü</b>Eylem dili: kaydırıcı, sıralama okları, giriş alanları. Sunum dili: sıralama çubukları, tablolar, duyarlılık grafiği.</div>
+  </div>
+</section>
+
+<footer style="margin-top:32px">Veriler kamuya açık kaynaklardan derlenmiştir. Bu sayfa Excel modeliyle (KDS_Sarj_Istasyonu_Il_Secimi.xlsx) aynı sonuçları verir.</footer>
+</div></main>
+
+<script>
+{
+const CODES=["C1","C2","C3","C4","C5","C6","C7"];
+const NAMES=["Elektrikli araç sayısı","100 EV başına istasyon","Otomobil sayısı","EV payı","Nüfus","Kişi başına GSYH","Konut m² fiyatı"];
+const UNITS=["adet","ist./100 EV","adet","%","kişi","USD","TL/m²"];
+const DEF_TYPES=["Fayda","Maliyet","Fayda","Fayda","Fayda","Fayda","Maliyet"];
+const RAWH=["İstasyon","Otomobil","EV","Nüfus","GSYH ($)","Konut m² (TL)"];
+const DEF_RAW=[["İstanbul",4489,4210192,176532,15754053,24452,70359],["Ankara",2158,2271129,68372,5910320,24031,41178],["İzmir",777,1130163,38381,4504185,16949,56189],["Antalya",963,790152,25246,2777677,17103,56638],["Bursa",723,752227,23801,3263011,15014,37549],["Kocaeli",399,376169,13031,2161171,24031,44275],["Konya",360,490007,10339,2343409,11845,31976],["Kayseri",352,329243,8394,1458991,12296,24843],["Adana",250,469863,7986,2283609,10692,33385],["Mersin",331,403451,7859,1956428,13549,36673],["Gaziantep",134,335306,7474,2222415,9693,28873],["Muğla",476,295953,7238,1099547,16040,90374]];
+const DEF_SW={order:[0,1,6,3,5,2,4],s:[0,0.20,0.15,0.25,0.10,0.30,0.15]};
+const GER={0:"Elektrikli araç sayısı şarj talebini doğrudan belirler; en önemli kriter.",1:"Mevcut istasyon yoğunluğu yeni yatırımın kullanım oranını ve getirisini düşürür.",6:"Arsa ve kira maliyeti yatırımın ana maliyet kalemidir.",3:"EV payı gelecekteki talebin öncü göstergesidir.",5:"Satın alma gücü EV benimsemesini destekler.",2:"Otomobil parkı uzun vadeli potansiyeldir; EV sayısı ve nüfusla örtüşür.",4:"Nüfus genel pazar büyüklüğünü gösterir; otomobil sayısıyla örtüşür."};
+const DEF_ORDER_S={0:"–",1:"0,20",6:"0,15",3:"0,25",5:"0,10",2:"0,30",4:"0,15"};
+const K="kds-sarj-v1";
+let S={raw:DEF_RAW.map(r=>r.slice()),types:DEF_TYPES.slice(),sw:JSON.parse(JSON.stringify(DEF_SW)),alpha:0.5,hl:null};
+try{const t=JSON.parse(localStorage.getItem(K)||"null");if(t&&t.raw&&t.types&&t.sw)S={...S,...t}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({raw:S.raw,types:S.types,sw:S.sw,alpha:S.alpha}))}catch(e){}};
+const $=id=>document.getElementById(id);
+const nf=(v,d=0)=>Number(v).toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function matrix(raw){return raw.map(r=>[r[3],r[1]/r[3]*100,r[2],r[3]/r[2],r[4],r[5],r[6]])}
+function swara(sw){const k=sw.order.map((c,i)=>i?sw.s[i]+1:1);const q=[];k.forEach((v,i)=>q.push(i?q[i-1]/v:1));const tq=sum(q);const w=new Array(7).fill(0);sw.order.forEach((c,i)=>w[c]=q[i]/tq);return{k,q,wr:q.map(v=>v/tq),w}}
+function entropy(X){const n=X.length,m=7,kk=1/Math.log(n);const col=j=>X.map(r=>r[j]);const e=[],d=[];for(let j=0;j<m;j++){const c=col(j),t=sum(c);let s=0;c.forEach(v=>{const r=v/t;s+=r>0?r*Math.log(r):0});e.push(-kk*s);d.push(1-e[j])}const td=sum(d);return{k:kk,e,d,w:d.map(v=>v/td)}}
+function critic(X,types){const n=X.length,m=7;const N=X.map(r=>r.slice());for(let j=0;j<m;j++){const c=X.map(r=>r[j]),mn=Math.min(...c),mx=Math.max(...c),rg=mx-mn||1;X.forEach((r,i)=>N[i][j]=types[j]==="Fayda"?(r[j]-mn)/rg:(mx-r[j])/rg)}
+ const mean=[],sd=[];for(let j=0;j<m;j++){const c=N.map(r=>r[j]);const mu=sum(c)/n;mean.push(mu);sd.push(Math.sqrt(sum(c.map(v=>(v-mu)**2))/(n-1)))}
+ const rho=[];for(let a=0;a<m;a++){rho.push([]);for(let b=0;b<m;b++){let s=0;for(let i=0;i<n;i++)s+=(N[i][a]-mean[a])*(N[i][b]-mean[b]);const den=(n-1)*sd[a]*sd[b];rho[a].push(den?s/den:0)}}
+ const C=sd.map((s,j)=>s*sum(rho[j].map(r=>1-r)));const tc=sum(C);return{N,sd,rho,C,w:C.map(v=>v/tc)}}
+function rnorm(X){const m=7,den=[];for(let j=0;j<m;j++)den.push(Math.sqrt(sum(X.map(r=>r[j]**2))));return X.map(r=>r.map((v,j)=>v/den[j]))}
+function topsis(R,w,types){const m=7;const V=R.map(r=>r.map((v,j)=>v*w[j]));const pis=[],nis=[];for(let j=0;j<m;j++){const c=V.map(r=>r[j]),mx=Math.max(...c),mn=Math.min(...c);pis.push(types[j]==="Fayda"?mx:mn);nis.push(types[j]==="Fayda"?mn:mx)}
+ const Sp=V.map(r=>Math.sqrt(sum(r.map((v,j)=>(v-pis[j])**2)))),Sm=V.map(r=>Math.sqrt(sum(r.map((v,j)=>(v-nis[j])**2))));const C=Sp.map((s,i)=>Sm[i]/(s+Sm[i]||1));return{V,pis,nis,Sp,Sm,C,rank:ranks(C)}}
+function ranks(C){return C.map(v=>1+C.filter(x=>x>v).length)}
+function spearman(a,b){const n=a.length;return 1-6*sum(a.map((v,i)=>(v-b[i])**2))/(n*(n*n-1))}
+let M;
+function compute(){const X=matrix(S.raw),R=rnorm(X),sw=swara(S.sw),en=entropy(X),cr=critic(X,S.types);const wo=en.w.map((v,j)=>(v+cr.w[j])/2);const wf=a=>sw.w.map((v,j)=>a*v+(1-a)*wo[j]);const w=wf(S.alpha);const tp=topsis(R,w,S.types);
+ const alphas=Array.from({length:11},(_,i)=>i/10);const sens=alphas.map(a=>topsis(R,wf(a),S.types));
+ const sets=[["Yalnızca SWARA",sw.w],["Yalnızca Entropi",en.w],["Yalnızca CRITIC",cr.w],["Birleşik (α = "+nf(S.alpha,2)+")",w]].map(([l,ww])=>({l,w:ww,t:topsis(R,ww,S.types)}));
+ M={X,R,sw,en,cr,wo,w,tp,alphas,sens,sets,il:S.raw.map(r=>r[0])}}
+const order=C=>C.map((v,i)=>i).sort((a,b)=>C[b]-C[a]);
+function rSonuc(){const{tp,il,w,sens}=M;const o=order(tp.C),mx=Math.max(...tp.C)||1;
+ $("rank").innerHTML=o.map((i,k)=>`<div class="rrow${k?"":" first"}"><span class="n">${k+1}</span><span class="il">${esc(il[i])}</span><span class="bar"><i style="width:${(tp.C[i]/mx*100).toFixed(1)}%"></i></span><span class="v">${nf(tp.C[i],3)}</span></div>`).join("");
+ $("best").textContent=il[o[0]];$("bestc").textContent=nf(tp.C[o[0]],4);$("second").textContent=il[o[1]]+" ("+nf(tp.C[o[1]],3)+")";
+ const firsts=new Set(sens.map(t=>order(t.C)[0]));$("stable").textContent=firsts.size===1?"Hayır, sağlam":"Evet: "+[...firsts].map(i=>il[i]).join(", ");
+ $("h1").textContent=`${il[o[0]]} birinci, ${il[o[1]]} ikinci: 12 il arasında şarj yatırımı önceliği`;
+ const wm=Math.max(...w);$("wbars").innerHTML=w.map((v,j)=>({v,j})).sort((a,b)=>b.v-a.v).map(({v,j})=>`<div class="wbar"><span>${NAMES[j]} <span class="tag${S.types[j]==="Maliyet"?" m":""}">${S.types[j]}</span></span><span class="bar"><i style="width:${(v/wm*100).toFixed(1)}%"></i></span><b style="text-align:right">${nf(v*100,1)}%</b></div>`).join("");
+ $("aval").textContent=nf(S.alpha,2)}
+function rVeri(){
+ $("crit").innerHTML=`<tr><th>Kod</th><th>Kriter</th><th>Birim</th><th>Yön</th></tr>`+CODES.map((c,j)=>`<tr><td>${c}</td><td style="text-align:left">${NAMES[j]}</td><td style="text-align:left">${UNITS[j]}</td><td><select data-t="${j}" aria-label="${NAMES[j]} yönü"><option${S.types[j]==="Fayda"?" selected":""}>Fayda</option><option${S.types[j]==="Maliyet"?" selected":""}>Maliyet</option></select></td></tr>`).join("");
+ $("raw").innerHTML=`<tr><th>İl</th>${RAWH.map(h=>`<th>${h}</th>`).join("")}</tr>`+S.raw.map((r,i)=>`<tr><td><b>${esc(r[0])}</b></td>${r.slice(1).map((v,k)=>`<td><input class="num" inputmode="decimal" data-r="${i}" data-c="${k+1}" value="${v}" aria-label="${esc(r[0])} ${RAWH[k]}"></td>`).join("")}</tr>`).join("");
+ rDM()}
+function rDM(){const{X,il}=M;$("dm").innerHTML=`<tr><th>İl</th>${CODES.map((c,j)=>`<th>${c}<br><span style="font-weight:400">${NAMES[j]}</span></th>`).join("")}</tr>`+X.map((r,i)=>`<tr><td><b>${esc(il[i])}</b></td>${r.map((v,j)=>`<td>${j===3?nf(v*100,2)+"%":j===1?nf(v,2):nf(v)}</td>`).join("")}</tr>`).join("")}
+function rSwara(){const{sw}=M;
+ $("swl").innerHTML=S.sw.order.map((c,i)=>`<div class="swi"><b>${i+1}</b><span>${CODES[c]} · ${NAMES[c]}</span>${i?`<input class="num" inputmode="decimal" data-s="${i}" value="${S.sw.s[i]}" aria-label="${NAMES[c]} s_j">`:`<span class="note" style="margin:0">en önemli</span>`}<span class="ctl2"><button class="sm" type="button" data-up="${i}" aria-label="${NAMES[c]} yukarı" ${i?"":"disabled"}>↑</button><button class="sm" type="button" data-dn="${i}" aria-label="${NAMES[c]} aşağı" ${i<6?"":"disabled"}>↓</button></span></div>`).join("");
+ $("ger").innerHTML=`<tr><th>Kriter</th><th>Başlangıç s_j</th><th style="text-align:left">Gerekçe</th></tr>`+DEF_SW.order.map(c=>`<tr><td>${CODES[c]} ${NAMES[c]}</td><td>${DEF_ORDER_S[c]}</td><td style="text-align:left;white-space:normal">${GER[c]}</td></tr>`).join("");
+ $("swt").innerHTML=`<tr><th>Sıra</th><th>Kriter</th><th>s_j</th><th>k_j</th><th>q_j</th><th>w_j</th></tr>`+S.sw.order.map((c,i)=>`<tr><td>${i+1}</td><td style="text-align:left">${CODES[c]} ${NAMES[c]}</td><td>${i?nf(S.sw.s[i],2):"–"}</td><td>${nf(sw.k[i],3)}</td><td>${nf(sw.q[i],4)}</td><td><b>${nf(sw.wr[i],4)}</b></td></tr>`).join("")}
+function rAg(){const{en,cr,sw,wo,w}=M;
+ $("ent").innerHTML=`<tr><th>Kriter</th><th>e_j</th><th>d_j</th><th>w_j</th></tr>`+CODES.map((c,j)=>`<tr><td>${c} ${NAMES[j]}</td><td>${nf(en.e[j],4)}</td><td>${nf(en.d[j],4)}</td><td><b>${nf(en.w[j],4)}</b></td></tr>`).join("")+`<tr><td>k = 1/ln(${S.raw.length})</td><td colspan="3">${nf(en.k,4)}</td></tr>`;
+ $("cri").innerHTML=`<tr><th>Kriter</th><th>σ_j</th><th>Σ(1−ρ)</th><th>C_j</th><th>w_j</th></tr>`+CODES.map((c,j)=>`<tr><td>${c} ${NAMES[j]}</td><td>${nf(cr.sd[j],4)}</td><td>${nf(sum(cr.rho[j].map(r=>1-r)),4)}</td><td>${nf(cr.C[j],4)}</td><td><b>${nf(cr.w[j],4)}</b></td></tr>`).join("");
+ const col=v=>`background:color-mix(in srgb,var(--em) ${Math.round(Math.max(0,v)*70)}%,transparent)`;
+ $("cor").innerHTML=`<tr><th></th>${CODES.map(c=>`<th>${c}</th>`).join("")}</tr>`+cr.rho.map((r,a)=>`<tr><th>${CODES[a]} ${NAMES[a]}</th>${r.map(v=>`<td style="${col(v)}">${nf(v,2)}</td>`).join("")}</tr>`).join("");
+ const rows=[["SWARA",sw.w],["Entropi",en.w],["CRITIC",cr.w],["Objektif (ort.)",wo],["Birleşik",w]];
+ $("wcmp").innerHTML=`<tr><th>Ağırlık</th>${CODES.map((c,j)=>`<th>${c}<br><span style="font-weight:400">${NAMES[j]}</span></th>`).join("")}</tr>`+rows.map(([l,ww],k)=>`<tr${k===4?' style="font-weight:700"':""}><td>${l}</td>${ww.map(v=>`<td>${nf(v,4)}</td>`).join("")}</tr>`).join("")}
+function rTopsis(){const{tp,il,w}=M;
+ $("vt").innerHTML=`<tr><th>İl</th>${CODES.map((c,j)=>`<th>${c} <span class="tag${S.types[j]==="Maliyet"?" m":""}">${S.types[j]}</span></th>`).join("")}</tr><tr><td><i>w_j</i></td>${w.map(v=>`<td><i>${nf(v,4)}</i></td>`).join("")}</tr>`+tp.V.map((r,i)=>`<tr><td><b>${esc(il[i])}</b></td>${r.map(v=>`<td>${nf(v,4)}</td>`).join("")}</tr>`).join("")+`<tr style="font-weight:700"><td>PİÇ</td>${tp.pis.map(v=>`<td>${nf(v,4)}</td>`).join("")}</tr><tr style="font-weight:700"><td>NİÇ</td>${tp.nis.map(v=>`<td>${nf(v,4)}</td>`).join("")}</tr>`;
+ const o=order(tp.C);$("st").innerHTML=`<tr><th>Sıra</th><th>İl</th><th>S*</th><th>S⁻</th><th>C*</th></tr>`+o.map((i,k)=>`<tr><td>${k+1}</td><td><b>${esc(il[i])}</b></td><td>${nf(tp.Sp[i],4)}</td><td>${nf(tp.Sm[i],4)}</td><td><b>${nf(tp.C[i],4)}</b></td></tr>`).join("")}
+const PAL=["#00a86b","#c2185b","#1f5fbf","#e07b00","#7a3fb8","#2b8a8a","#8a6d00","#d14b2f","#4d7a1f","#b03a8c","#3b3b3b","#0091b3"];
+function rSens(){const{sens,alphas,il}=M;const s=$("svg"),box=$("fig");const W=box.clientWidth,H=box.clientHeight;if(!W)return;
+ const pl=W<520?36:48,pr=W<520?70:110,pt=18,pb=40;const all=sens.flatMap(t=>t.C);const ymax=Math.min(1,Math.ceil(Math.max(...all)*10)/10),ymin=0;
+ const X=a=>pl+a*(W-pl-pr),Y=v=>pt+(1-(v-ymin)/(ymax-ymin))*(H-pt-pb);let g="";
+ const nt=Math.round((ymax-ymin)*10);for(let k=0;k<=nt;k++){const v=ymin+k/10;g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".12"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" fill-opacity=".7">${nf(v,1)}</text>`}
+ alphas.forEach((a,k)=>{if(W<520&&k%2)return;g+=`<text x="${X(a)}" y="${H-pb+18}" text-anchor="middle" font-size="12" fill="currentColor" fill-opacity=".7">${nf(a,1)}</text>`});
+ g+=`<text x="${(pl+W-pr)/2}" y="${H-6}" text-anchor="middle" font-size="13" fill="currentColor">α (sübjektif payı)</text>`;
+ g+=`<line x1="${X(S.alpha)}" x2="${X(S.alpha)}" y1="${pt}" y2="${H-pb}" stroke="currentColor" stroke-dasharray="4 4" stroke-opacity=".5"/>`;
+ const last=il.map((_,i)=>({i,y:Y(sens[10].C[i])})).sort((a,b)=>a.y-b.y);for(let k=1;k<last.length;k++)if(last[k].y-last[k-1].y<14)last[k].y=last[k-1].y+14;const ly={};last.forEach(o=>ly[o.i]=o.y);
+ il.forEach((name,i)=>{const on=S.hl===null||S.hl===i;const d=alphas.map((a,k)=>`${k?"L":"M"}${X(a).toFixed(1)},${Y(sens[k].C[i]).toFixed(1)}`).join("");
+  g+=`<path d="${d}" fill="none" stroke="${PAL[i%12]}" stroke-width="${S.hl===i?3.5:2}" stroke-opacity="${on?1:.15}"/>`;
+  g+=`<text x="${W-pr+8}" y="${ly[i]+4}" font-size="12" fill="${PAL[i%12]}" fill-opacity="${on?1:.3}" font-weight="${S.hl===i?700:500}">${W<520?esc(name).slice(0,6):esc(name)}</text>`});
+ s.innerHTML=g;s.style.color="var(--ink)"}
+function rSensTable(){const{sens,alphas,il}=M;
+ $("leg").innerHTML=il.map((n,i)=>`<button type="button" data-hl="${i}" aria-pressed="${S.hl===i}" style="border-color:${PAL[i%12]}">${esc(n)}</button>`).join("");
+ $("sens").innerHTML=`<tr><th>α</th>${il.map(n=>`<th>${esc(n)}</th>`).join("")}</tr>`+sens.map((t,k)=>`<tr><td>${nf(alphas[k],1)}</td>${t.rank.map(r=>`<td style="${r===1?"font-weight:800;color:var(--emd)":""}">${r}</td>`).join("")}</tr>`).join("")}
+function rCmp(){const{sets,il}=M;const base=sets[3].t.rank;
+ $("cmp").innerHTML=`<tr><th>Ağırlık seti</th>${il.map(n=>`<th>${esc(n)}</th>`).join("")}<th>Spearman ρ</th></tr>`+sets.map(s=>`<tr><td><b>${s.l}</b></td>${s.t.rank.map(r=>`<td>${r}</td>`).join("")}<td><b>${nf(spearman(s.t.rank,base),3)}</b></td></tr>`).join("")}
+function all(){compute();rSonuc();rDM();rSwara();rAg();rTopsis();rSensTable();rSens();rCmp();save()}
+compute();rVeri();all();
+document.addEventListener("input",e=>{const t=e.target;
+ if(t.id==="alpha"){S.alpha=+t.value;all();return}
+ if(t.dataset.r!==undefined){const v=parseFloat(String(t.value).replace(",","."));if(isFinite(v)&&v>0){S.raw[+t.dataset.r][+t.dataset.c]=v;t.style.borderColor="";all()}else t.style.borderColor="var(--bad)";return}
+ if(t.dataset.s!==undefined){const v=parseFloat(String(t.value).replace(",","."));if(isFinite(v)&&v>=0){S.sw.s[+t.dataset.s]=v;t.style.borderColor="";compute();rSonuc();rAg();rTopsis();rSensTable();rSens();rCmp();save();
+   const sw=M.sw;document.querySelectorAll("#swt tr").forEach((tr,k)=>{if(k)tr.lastElementChild.innerHTML="<b>"+nf(sw.wr[k-1],4)+"</b>"})}else t.style.borderColor="var(--bad)"}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.t!==undefined){S.types[+t.dataset.t]=t.value;all()}});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.up!==undefined||b.dataset.dn!==undefined){const i=+(b.dataset.up??b.dataset.dn),j=b.dataset.up!==undefined?i-1:i+1;if(j<0||j>6)return;const o=S.sw.order;[o[i],o[j]]=[o[j],o[i]];all();return}
+ if(b.dataset.hl!==undefined){const i=+b.dataset.hl;S.hl=S.hl===i?null:i;rSensTable();rSens();return}
+ if(b.id==="reset"){S.raw=DEF_RAW.map(r=>r.slice());S.types=DEF_TYPES.slice();S.sw=JSON.parse(JSON.stringify(DEF_SW));S.alpha=.5;$("alpha").value=.5;rVeri();all();return}
+ if(b.id==="copycsv"){const t="İl;İstasyon;Otomobil;EV;Nüfus;GSYH;M2\n"+S.raw.map(r=>r.join(";")).join("\n");navigator.clipboard?.writeText(t).then(()=>{b.textContent="Kopyalandı"},()=>{$("csv").value=t;document.querySelector("details").open=true;b.textContent="Metin kutusuna yazıldı"});return}
+ if(b.id==="applycsv"){const lines=$("csv").value.trim().split(/\r?\n/).filter(Boolean);const rows=[];for(const ln of lines.slice(1)){const p=ln.split(/[;\t]|,(?=\S)/).map(x=>x.trim());if(p.length<7)continue;const v=p.slice(1,7).map(x=>parseFloat(x.replace(/\./g,"").replace(",",".")));if(v.every(x=>isFinite(x)&&x>0))rows.push([p[0],...v])}
+  if(rows.length<3){$("csvmsg").textContent="En az 3 geçerli satır gerekli (pozitif sayılar).";return}S.raw=rows;S.hl=null;$("csvmsg").textContent=rows.length+" alternatif yüklendi.";rVeri();all()}});
+const views=["sonuc","veri","swara","agirlik","topsis","duyarlilik","karsilastirma","mimari"];
+function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:"sonuc";views.forEach(x=>$("v-"+x).classList.toggle("on",x===v));document.querySelectorAll("#nav a").forEach(a=>a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+v)&&a.setAttribute("aria-current","page"));if(v==="duyarlilik")rSens()}
+window.addEventListener("hashchange",route);route();
+$("alpha").value=S.alpha;
+const ro=new ResizeObserver(()=>rSens());ro.observe($("fig"));
+}
+</script>
+</body>
+</html>
